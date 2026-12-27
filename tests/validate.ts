@@ -103,18 +103,85 @@ function validate(): ValidationResult {
     }
   }
 
+  // --- 5. Attraction Data Quality & Integrity (Phase 7) ---
+  const seenIds = new Set<string>();
+  for (const attr of attractions) {
+    if (seenIds.has(attr.id)) {
+      errors.push(`Duplicate attraction ID detected: "${attr.id}"`);
+    }
+    seenIds.add(attr.id);
+
+    // Coordinate validation
+    if (
+      typeof attr.coordinates?.latitude !== 'number' ||
+      typeof attr.coordinates?.longitude !== 'number' ||
+      isNaN(attr.coordinates.latitude) ||
+      isNaN(attr.coordinates.longitude) ||
+      attr.coordinates.latitude < 12 ||
+      attr.coordinates.latitude > 14 ||
+      attr.coordinates.longitude < 74 ||
+      attr.coordinates.longitude > 76
+    ) {
+      errors.push(`Attraction "${attr.id}" has invalid coordinates: ${JSON.stringify(attr.coordinates)}`);
+    }
+
+    // Required fields validation
+    if (!attr.name || attr.name.trim().length === 0) {
+      errors.push(`Attraction "${attr.id}" is missing a valid name`);
+    }
+    if (!attr.shortDescription || attr.shortDescription.trim().length === 0) {
+      errors.push(`Attraction "${attr.id}" is missing a shortDescription`);
+    }
+    if (!attr.categories || attr.categories.length === 0) {
+      errors.push(`Attraction "${attr.id}" has no assigned categories`);
+    }
+    if (!attr.catalogueCategory) {
+      errors.push(`Attraction "${attr.id}" is missing a catalogueCategory`);
+    }
+    if (!attr.sources || attr.sources.length === 0) {
+      errors.push(`Attraction "${attr.id}" is missing sources`);
+    }
+  }
+
+  // --- 6. Verify All 6 Guide Categories Are Populated ---
+  const expectedCategories = [
+    'Beaches & Coastal Stretches',
+    'Historic Temples',
+    'Churches, Cathedrals & Mosques',
+    'Heritage Landmarks, Museums & Cultural Quarters',
+    'Parks, Nature Reserves, Dams & Viewpoints',
+    'Nearby Day-Trip Destinations',
+  ];
+  const presentCategories = new Set(attractions.map((a) => a.catalogueCategory));
+  for (const cat of expectedCategories) {
+    if (!presentCategories.has(cat as any)) {
+      errors.push(`Catalogue category "${cat}" is missing from attractions database`);
+    }
+  }
+
   return { passed: errors.length === 0, errors };
 }
 
 // --- Run and report ---
 const result = validate();
 
-console.log('\n=== Coastal Karnataka Guide — M1 Data Validation ===\n');
+console.log('\n=== Coastal Karnataka Guide — Data Validation ===\n');
 console.log(`Cities     : ${cities.map((c) => c.name).join(', ')}`);
 console.log(`Attractions: ${attractions.length} (with image: ${attractions.filter((a) => !!a.image).length})`);
 console.log(`Stories    : ${stories.length}`);
 console.log(`Tours      : ${tours.length} (with heroImage: ${tours.filter((t) => !!t.heroImage).length})`);
 console.log(`Stops      : ${tours.reduce((n, t) => n + t.stops.length, 0)}`);
+
+// Print Category Distribution
+console.log('\n--- Category Distribution ---');
+const categoryCounts: Record<string, number> = {};
+for (const a of attractions) {
+  const cat = a.catalogueCategory ?? 'Unassigned';
+  categoryCounts[cat] = (categoryCounts[cat] ?? 0) + 1;
+}
+for (const [cat, count] of Object.entries(categoryCounts)) {
+  console.log(`  • ${cat.padEnd(50)}: ${count}`);
+}
 console.log('');
 
 if (result.passed) {

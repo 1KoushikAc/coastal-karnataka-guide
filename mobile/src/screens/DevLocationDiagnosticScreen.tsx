@@ -95,7 +95,7 @@ export function DevLocationDiagnosticScreen(): React.JSX.Element {
 
   const statusColor = (s: DeviceLocationStatus): string => {
     if (s === 'active') return Colors.accent;
-    if (s === 'permission-denied' || s === 'unavailable') return '#C0392B';
+    if (s === 'permission-denied' || s === 'unavailable') return Colors.error;
     return Colors.textSecondary;
   };
 
@@ -198,24 +198,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#F3EFE6',
+    backgroundColor: Colors.devSurface,
     padding: Spacing.md,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: '#D8CFBF',
+    borderColor: Colors.devBorder,
     borderStyle: 'dashed',
   },
   devTitle: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#6B5B45',
+    color: Colors.devInk,
     letterSpacing: 0.5,
   },
   devBadge: {
     fontSize: 10,
     fontWeight: '700',
-    backgroundColor: '#E2DAC8',
-    color: '#4A3B25',
+    backgroundColor: Colors.devTagBg,
+    color: Colors.devInk,
     paddingHorizontal: 6,
     paddingVertical: 3,
     borderRadius: 3,
@@ -262,21 +262,21 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   checklistCard: {
-    backgroundColor: '#EAF3EC',
+    backgroundColor: Colors.surfaceNature,
     padding: Spacing.md,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: '#B8D4BC',
+    borderColor: Colors.coconutGreenBorder,
     gap: Spacing.xs,
   },
   checklistTitle: {
     ...Typography.label,
-    color: '#2D6A3A',
+    color: Colors.coconutGreenDark,
     marginBottom: Spacing.xs,
   },
   checklistItem: {
     fontSize: 12,
-    color: '#3A5C3E',
+    color: Colors.accent,
     lineHeight: 20,
   },
 });

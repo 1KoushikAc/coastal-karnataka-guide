@@ -118,7 +118,7 @@ export function ChooseTourScreen({ route, navigation }: Props): React.JSX.Elemen
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: Colors.backgroundCoastal,
   },
   list: {
     padding: Spacing.lg,
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     ...Typography.overline,
-    color: Colors.accent,
+    color: Colors.laterite,
     marginBottom: 4,
   },
   title: {
@@ -161,18 +161,18 @@ const styles = StyleSheet.create({
     marginTop: Spacing.md,
   },
   footerCard: {
-    backgroundColor: '#F2F7FC',
+    backgroundColor: Colors.surfaceWarm,
     borderRadius: Radius.md,
     padding: Spacing.md,
     borderWidth: 1,
-    borderColor: '#D4E6F8',
+    borderColor: Colors.goldenSandBorder,
     gap: Spacing.xs,
   },
   footerTitle: {
     ...Typography.subheading,
     fontSize: 15,
     fontWeight: '700',
-    color: Colors.primary,
+    color: Colors.textPrimary,
   },
   footerDesc: {
     ...Typography.caption,

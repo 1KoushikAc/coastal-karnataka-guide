@@ -1,6 +1,10 @@
 // src/components/SecondaryButton.tsx
-// Outlined / ghost action button. Lower visual weight than PrimaryButton.
-// Use for secondary actions alongside a primary CTA.
+// =============================================================================
+// SecondaryButton — Standardized Outlined Action Button (M11)
+// =============================================================================
+// Outlined button for secondary, dismiss, or alternate actions.
+// Styled with Coastal Navy border and accessible typography.
+// =============================================================================
 
 import React from 'react';
 import {
@@ -9,37 +13,54 @@ import {
   StyleSheet,
   ActivityIndicator,
   type ViewStyle,
+  type TextStyle,
 } from 'react-native';
 import { Colors, Radius, Spacing, Typography } from '../theme';
 
-interface Props {
+export interface SecondaryButtonProps {
   label: string;
   onPress: () => void;
   loading?: boolean;
+  disabled?: boolean;
   accessibilityLabel?: string;
+  accessibilityHint?: string;
   style?: ViewStyle;
+  labelStyle?: TextStyle;
 }
 
 export function SecondaryButton({
   label,
   onPress,
   loading = false,
+  disabled = false,
   accessibilityLabel,
+  accessibilityHint,
   style,
-}: Props): React.JSX.Element {
+  labelStyle,
+}: SecondaryButtonProps): React.JSX.Element {
+  const isDisabled = disabled || loading;
+
   return (
     <TouchableOpacity
-      style={[styles.button, style]}
+      style={[styles.button, isDisabled && styles.disabled, style]}
       onPress={onPress}
-      disabled={loading}
-      activeOpacity={0.75}
+      disabled={isDisabled}
+      activeOpacity={0.78}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityHint={accessibilityHint}
+      accessibilityState={{ disabled: isDisabled, busy: loading }}
     >
       {loading ? (
-        <ActivityIndicator color={Colors.primary} />
+        <ActivityIndicator color={Colors.primary} size="small" />
       ) : (
-        <Text style={styles.label}>{label}</Text>
+        <Text
+          style={[styles.label, labelStyle]}
+          maxFontSizeMultiplier={1.3}
+          numberOfLines={1}
+        >
+          {label}
+        </Text>
       )}
     </TouchableOpacity>
   );
@@ -48,7 +69,7 @@ export function SecondaryButton({
 const styles = StyleSheet.create({
   button: {
     borderRadius: Radius.md,
-    paddingVertical: Spacing.md,
+    paddingVertical: Spacing.md - 2,
     paddingHorizontal: Spacing.lg,
     alignItems: 'center',
     justifyContent: 'center',
@@ -56,6 +77,10 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: Colors.primary,
     backgroundColor: Colors.transparent,
+  },
+  disabled: {
+    opacity: 0.5,
+    borderColor: Colors.borderStrong,
   },
   label: {
     ...Typography.button,

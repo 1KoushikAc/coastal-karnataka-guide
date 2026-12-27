@@ -59,9 +59,15 @@ export function planPersonalizedTour(
 
   // 1. Filter destination attractions (by cityId and registered attractionIds)
   const registeredIds = new Set(destination.attractionIds);
-  const destinationPool = allAttractions.filter(
-    (a) => a.cityId === destination.id || registeredIds.has(a.id),
-  );
+  const destinationPool = allAttractions.filter((a) => {
+    const matchesCity = a.cityId === destination.id || registeredIds.has(a.id);
+    if (!matchesCity) return false;
+    // Exclude distant day-trip destinations from ordinary short city tours
+    if (a.geographicScope === 'nearby-day-trip' && preferences.availableTime !== 'full_day') {
+      return false;
+    }
+    return true;
+  });
 
   if (destinationPool.length === 0) {
     return createEmptyResult(
@@ -156,9 +162,13 @@ export function planPersonalizedTour(
     }
   }
 
-  // 5. Deterministic initial sort: highest score first, then shorter visit time, then alphabetical by ID
+  // 5. Deterministic initial sort: highest score first, then places with audio stories, then shorter visit time, then alphabetical by ID
+  const storyAttractionIds = new Set(allStories.map((s) => s.attractionId));
   scoredCandidates.sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score;
+    const aHasStory = storyAttractionIds.has(a.attraction.id) ? 1 : 0;
+    const bHasStory = storyAttractionIds.has(b.attraction.id) ? 1 : 0;
+    if (bHasStory !== aHasStory) return bHasStory - aHasStory;
     if (a.attraction.estimatedVisitDurationMinutes !== b.attraction.estimatedVisitDurationMinutes) {
       return a.attraction.estimatedVisitDurationMinutes - b.attraction.estimatedVisitDurationMinutes;
     }

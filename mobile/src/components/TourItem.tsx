@@ -1,6 +1,6 @@
 // src/components/TourItem.tsx
 // =============================================================================
-// TourItem — Destination Walking Tour Card
+// TourItem — Destination Walking Tour Card (M11)
 // =============================================================================
 // Displays a curated tour with place imagery, key itinerary stats,
 // and clear visual hierarchy for the traveler.
@@ -12,6 +12,7 @@ import {
   View,
   Text,
   StyleSheet,
+  type ViewStyle,
 } from 'react-native';
 import { Colors, Radius, Spacing, Typography, Shadow } from '../theme';
 import { CategoryPill } from './CategoryPill';
@@ -20,19 +21,20 @@ import { resolveImageSource } from '../utils/images';
 import { formatDuration } from '../utils/format';
 import type { Tour } from '@shared-types/index';
 
-interface Props {
+export interface TourItemProps {
   tour: Tour;
   onPress: () => void;
+  style?: ViewStyle;
 }
 
-export function TourItem({ tour, onPress }: Props): React.JSX.Element {
+export function TourItem({ tour, onPress, style }: TourItemProps): React.JSX.Element {
   return (
     <TouchableOpacity
-      style={styles.card}
+      style={[styles.card, style]}
       onPress={onPress}
       activeOpacity={0.82}
       accessibilityRole="button"
-      accessibilityLabel={`View details for ${tour.name}`}
+      accessibilityLabel={`View details for ${tour.name}, walking tour with ${tour.stops.length} stops, duration ${formatDuration(tour.estimatedDurationMinutes)}`}
     >
       {/* Tour hero visual banner */}
       <PlaceImage
@@ -48,44 +50,54 @@ export function TourItem({ tour, onPress }: Props): React.JSX.Element {
         <View style={styles.tagRow}>
           <CategoryPill category={tour.category} />
           <View style={styles.walkingBadge}>
-            <Text style={styles.walkingBadgeText}>WALKING TOUR</Text>
+            <Text style={styles.walkingBadgeText} maxFontSizeMultiplier={1.2}>
+              WALKING TOUR
+            </Text>
           </View>
         </View>
 
         {/* Tour name */}
-        <Text style={styles.name}>{tour.name}</Text>
+        <Text style={styles.name} maxFontSizeMultiplier={1.3} numberOfLines={2}>
+          {tour.name}
+        </Text>
 
         {/* Description */}
-        <Text style={styles.description} numberOfLines={2}>
+        <Text style={styles.description} numberOfLines={2} maxFontSizeMultiplier={1.3}>
           {tour.description}
         </Text>
 
         {/* Itinerary Stats Chips */}
         <View style={styles.statsRow}>
           <View style={styles.statChip}>
-            <Text style={styles.statIcon}>📍</Text>
-            <Text style={styles.statText}>
+            <Text style={styles.statIcon} accessibilityElementsHidden>📍</Text>
+            <Text style={styles.statText} maxFontSizeMultiplier={1.2}>
               {tour.stops.length} {tour.stops.length === 1 ? 'Stop' : 'Stops'}
             </Text>
           </View>
 
           <View style={styles.statChip}>
-            <Text style={styles.statIcon}>⏱</Text>
-            <Text style={styles.statText}>
+            <Text style={styles.statIcon} accessibilityElementsHidden>⏱</Text>
+            <Text style={styles.statText} maxFontSizeMultiplier={1.2}>
               {formatDuration(tour.estimatedDurationMinutes)}
             </Text>
           </View>
 
           <View style={styles.statChip}>
-            <Text style={styles.statIcon}>👟</Text>
-            <Text style={styles.statText}>Self-Guided</Text>
+            <Text style={styles.statIcon} accessibilityElementsHidden>👟</Text>
+            <Text style={styles.statText} maxFontSizeMultiplier={1.2}>
+              Self-Guided
+            </Text>
           </View>
         </View>
 
         {/* Footer CTA */}
         <View style={styles.cardFooter}>
-          <Text style={styles.ctaText}>View Tour Itinerary</Text>
-          <Text style={styles.ctaArrow}>→</Text>
+          <Text style={styles.ctaText} maxFontSizeMultiplier={1.2}>
+            View Tour Itinerary
+          </Text>
+          <Text style={styles.ctaArrow} accessibilityElementsHidden>
+            →
+          </Text>
         </View>
       </View>
     </TouchableOpacity>
@@ -102,7 +114,7 @@ const styles = StyleSheet.create({
     ...Shadow.md,
   },
   body: {
-    padding: Spacing.lg,
+    padding: Spacing.lg - 4,
     gap: Spacing.xs,
   },
   tagRow: {
@@ -112,17 +124,17 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.xs,
   },
   walkingBadge: {
-    backgroundColor: Colors.surfaceElevated,
+    backgroundColor: Colors.surfaceCoastal,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: Colors.arabianSeaBorder,
   },
   walkingBadgeText: {
     ...Typography.overline,
     fontSize: 9,
-    color: Colors.textSecondary,
+    color: Colors.primary,
     fontWeight: '700',
     letterSpacing: 0.8,
   },
@@ -135,7 +147,7 @@ const styles = StyleSheet.create({
   description: {
     ...Typography.bodySmall,
     color: Colors.textSecondary,
-    lineHeight: 22,
+    lineHeight: 21,
     marginTop: 2,
     marginBottom: Spacing.xs,
   },
@@ -149,12 +161,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: Colors.surfaceElevated,
+    backgroundColor: Colors.surfaceWarm,
     paddingHorizontal: Spacing.sm + 2,
     paddingVertical: 5,
     borderRadius: Radius.sm,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: Colors.goldenSandBorder,
   },
   statIcon: {
     fontSize: 13,

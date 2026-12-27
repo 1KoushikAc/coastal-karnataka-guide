@@ -22,6 +22,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { Colors, Spacing, Typography, Radius, Shadow } from '../theme';
 import { PlaceImage } from '../components/PlaceImage';
+import { OfflineBanner } from '../components/OfflineBanner';
 import { destinations, tours, attractions } from '@data/index';
 import { resolveImageSource } from '../utils/images';
 import type { RootStackParamList } from '../navigation/types';
@@ -45,7 +46,7 @@ export function WelcomeScreen({ navigation }: Props): React.JSX.Element {
 
   return (
     <SafeAreaView style={styles.root}>
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle="dark-content" />
 
       {/* Decorative ambient backdrop rings */}
       <View style={styles.ambientRingOuter} />
@@ -74,6 +75,8 @@ export function WelcomeScreen({ navigation }: Props): React.JSX.Element {
               <Text style={styles.quickHelpPillText}>Quick Help</Text>
             </TouchableOpacity>
           </View>
+
+          <OfflineBanner />
 
           <Text style={styles.title}>
             {destinationName}{'\n'}Heritage Walks
@@ -246,7 +249,7 @@ export function WelcomeScreen({ navigation }: Props): React.JSX.Element {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#0D2D4F',
+    backgroundColor: Colors.backgroundCoastal,
   },
   scroll: {
     paddingHorizontal: Spacing.lg,
@@ -256,23 +259,23 @@ const styles = StyleSheet.create({
   },
   ambientRingOuter: {
     position: 'absolute',
-    top: -80,
-    right: -80,
+    top: -90,
+    right: -90,
     width: 320,
     height: 320,
     borderRadius: 160,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
+    borderWidth: 1.5,
+    borderColor: Colors.sandRingBorder,
   },
   ambientRingInner: {
     position: 'absolute',
-    top: -20,
-    right: -20,
-    width: 200,
-    height: 200,
-    borderRadius: 100,
+    top: -28,
+    right: -28,
+    width: 204,
+    height: 204,
+    borderRadius: 102,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.04)',
+    borderColor: Colors.coastalRingBorder,
   },
   topSection: {
     paddingTop: Spacing.xs,
@@ -287,19 +290,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(255, 255, 255, 0.14)',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    backgroundColor: Colors.surface,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.22)',
+    borderColor: Colors.border,
+    ...Shadow.sm,
   },
   quickHelpPillIcon: {
     fontSize: 11,
   },
   quickHelpPillText: {
     ...Typography.caption,
-    color: '#D4E6F8',
+    color: Colors.primary,
     fontSize: 11,
     fontWeight: '700',
   },
@@ -307,43 +311,45 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    backgroundColor: Colors.surfaceWarm,
+    paddingHorizontal: 11,
+    paddingVertical: 5,
     borderRadius: Radius.full,
+    borderWidth: 1,
+    borderColor: Colors.goldenSandBorder,
     alignSelf: 'flex-start',
   },
   regionDot: {
     fontSize: 8,
-    color: Colors.accentLight,
+    color: Colors.laterite,
   },
   regionText: {
     ...Typography.overline,
-    color: '#D4E6F8',
-    letterSpacing: 1.5,
+    color: Colors.lateriteDark,
+    letterSpacing: 1.4,
     fontSize: 10,
     fontWeight: '700',
   },
   title: {
     ...Typography.display,
-    fontSize: 32,
-    lineHeight: 40,
-    color: Colors.white,
+    fontSize: 33,
+    lineHeight: 41,
+    color: Colors.textPrimary,
     marginBottom: Spacing.xs,
-    letterSpacing: -0.5,
+    letterSpacing: -0.6,
   },
   subtitle: {
     ...Typography.body,
     fontSize: 15,
-    lineHeight: 22,
-    color: '#C4D9EC',
+    lineHeight: 23,
+    color: Colors.textSecondary,
   },
   showcaseCard: {
     borderRadius: Radius.lg,
     overflow: 'hidden',
-    backgroundColor: 'rgba(255, 255, 255, 0.07)',
+    backgroundColor: Colors.surface,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.14)',
+    borderColor: Colors.arabianSeaBorder,
     ...Shadow.md,
   },
   showcaseImage: {
@@ -354,10 +360,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
-    paddingVertical: Spacing.sm + 2,
-    backgroundColor: 'rgba(11, 35, 62, 0.95)',
+    paddingVertical: Spacing.sm + 4,
+    backgroundColor: Colors.surface,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.1)',
+    borderTopColor: Colors.divider,
   },
   showcaseStat: {
     alignItems: 'center',
@@ -367,27 +373,27 @@ const styles = StyleSheet.create({
     ...Typography.subheading,
     fontSize: 15,
     fontWeight: '700',
-    color: Colors.white,
+    color: Colors.textPrimary,
   },
   showcaseStatLabel: {
     ...Typography.caption,
     fontSize: 10,
-    color: '#A0BED9',
+    color: Colors.textTertiary,
     textTransform: 'uppercase',
     letterSpacing: 0.8,
   },
   showcaseDivider: {
     width: 1,
     height: 22,
-    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    backgroundColor: Colors.divider,
   },
   discoverySection: {
     gap: Spacing.md,
   },
   discoveryEyebrow: {
     ...Typography.overline,
-    color: '#A0BED9',
-    letterSpacing: 1.2,
+    color: Colors.laterite,
+    letterSpacing: 1.3,
     fontSize: 10,
   },
   pathCard: {
@@ -400,8 +406,8 @@ const styles = StyleSheet.create({
     ...Shadow.md,
   },
   pathCardCustom: {
-    backgroundColor: '#F5F9FD',
-    borderColor: '#C8DEF4',
+    backgroundColor: Colors.surfaceWarm,
+    borderColor: Colors.goldenSandBorder,
   },
   pathHeader: {
     flexDirection: 'row',
@@ -410,28 +416,32 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   pathBadgeCurated: {
-    backgroundColor: Colors.accentLight,
+    backgroundColor: Colors.surfaceNature,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: Radius.full,
+    borderWidth: 1,
+    borderColor: Colors.coconutGreenBorder,
   },
   pathBadgeCuratedText: {
     ...Typography.overline,
     fontSize: 9,
-    color: Colors.accent,
+    color: Colors.coconutGreenDark,
     fontWeight: '700',
     letterSpacing: 0.8,
   },
   pathBadgeCustom: {
-    backgroundColor: '#E4EFFB',
+    backgroundColor: Colors.lateriteLight,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: Radius.full,
+    borderWidth: 1,
+    borderColor: Colors.lateriteBorder,
   },
   pathBadgeCustomText: {
     ...Typography.overline,
     fontSize: 9,
-    color: Colors.primary,
+    color: Colors.lateriteDark,
     fontWeight: '700',
     letterSpacing: 0.8,
   },
@@ -468,7 +478,7 @@ const styles = StyleSheet.create({
     color: Colors.primary,
   },
   pathActionTextCustom: {
-    color: Colors.primaryDark,
+    color: Colors.lateriteDark,
   },
   pathActionArrow: {
     fontSize: 16,
@@ -477,7 +487,11 @@ const styles = StyleSheet.create({
   },
   featureSection: {
     gap: Spacing.md,
-    paddingTop: Spacing.xs,
+    backgroundColor: Colors.warmNeutral,
+    borderRadius: Radius.lg,
+    padding: Spacing.md,
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
   featureRow: {
     flexDirection: 'row',
@@ -488,11 +502,11 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: Radius.sm,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: Colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderColor: Colors.border,
   },
   featureIcon: {
     fontSize: 18,
@@ -505,13 +519,13 @@ const styles = StyleSheet.create({
     ...Typography.subheading,
     fontSize: 14,
     fontWeight: '700',
-    color: Colors.white,
+    color: Colors.textPrimary,
   },
   featureDesc: {
     ...Typography.caption,
     fontSize: 12,
     lineHeight: 17,
-    color: '#A0BED9',
+    color: Colors.textSecondary,
   },
   bottomSection: {
     gap: Spacing.sm,
@@ -520,19 +534,20 @@ const styles = StyleSheet.create({
   quickHelpBottomCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: Colors.surfaceMist,
     borderRadius: Radius.lg,
     padding: Spacing.md,
     gap: Spacing.sm + 2,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.16)',
+    borderColor: Colors.lavenderBorder,
     marginBottom: Spacing.xs,
+    ...Shadow.sm,
   },
   quickHelpBottomIconWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: Colors.lavenderSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -547,22 +562,22 @@ const styles = StyleSheet.create({
     ...Typography.subheading,
     fontSize: 14,
     fontWeight: '700',
-    color: Colors.white,
+    color: Colors.textPrimary,
   },
   quickHelpBottomSub: {
     ...Typography.caption,
     fontSize: 11,
     lineHeight: 16,
-    color: '#A0BED9',
+    color: Colors.textSecondary,
   },
   quickHelpBottomArrow: {
     fontSize: 18,
-    color: '#D4E6F8',
+    color: Colors.lavenderAccent,
     fontWeight: '700',
   },
   comfortHint: {
     ...Typography.caption,
-    color: '#7F9EB8',
+    color: Colors.textTertiary,
     textAlign: 'center',
     fontSize: 11,
     lineHeight: 16,
@@ -570,18 +585,18 @@ const styles = StyleSheet.create({
   devDiagnosticLink: {
     paddingVertical: 5,
     paddingHorizontal: Spacing.sm,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: Colors.devSurface,
     borderRadius: Radius.xs,
     alignSelf: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.18)',
+    borderColor: Colors.devBorder,
     borderStyle: 'dashed',
     marginTop: Spacing.xs,
   },
   devDiagnosticText: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#D4E6F8',
+    color: Colors.devInk,
     letterSpacing: 0.3,
   },
 });

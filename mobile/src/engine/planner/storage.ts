@@ -311,3 +311,10 @@ export async function saveStoredTravelerType(type: TravelerType | undefined): Pr
   }
 }
 
+
+/**
+ * Returns a user-friendly error message when storage data is corrupted or unreadable.
+ */
+export function getStorageCorruptionErrorMessage(): string {
+  return 'Your saved itinerary data could not be read. It may have been corrupted or saved by an older version of the app. Please create a new itinerary.';
+}

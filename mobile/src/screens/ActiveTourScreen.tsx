@@ -30,6 +30,7 @@ import { SecondaryButton } from '../components/SecondaryButton';
 import { CategoryPill } from '../components/CategoryPill';
 import { PlaceImage } from '../components/PlaceImage';
 import { EmptyState } from '../components/EmptyState';
+import { OfflineBanner } from '../components/OfflineBanner';
 import { useActiveTour } from '../hooks/useActiveTour';
 import { attractions } from '@data/index';
 import { resolveImageSource } from '../utils/images';
@@ -179,6 +180,7 @@ export function ActiveTourScreen({ route, navigation }: Props): React.JSX.Elemen
         />
 
         <View style={styles.content}>
+          <OfflineBanner />
 
           {/* ── Progress & Category Row ─────────────────────────── */}
           <View style={styles.headerRow}>
@@ -525,11 +527,11 @@ const styles = StyleSheet.create({
   permissionBanner: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: '#FDF2F0',
+    backgroundColor: Colors.errorLight,
     padding: Spacing.md,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: '#E8A399',
+    borderColor: Colors.errorBorder,
     marginBottom: Spacing.lg,
   },
   permissionIcon: {
@@ -543,12 +545,12 @@ const styles = StyleSheet.create({
   },
   permissionTitle: {
     ...Typography.subheading,
-    color: '#8A2518',
+    color: Colors.error,
     fontWeight: '700',
   },
   permissionSubtitle: {
     ...Typography.bodySmall,
-    color: '#6E3A33',
+    color: Colors.errorDark,
     lineHeight: 20,
     marginBottom: Spacing.xs,
   },
@@ -561,7 +563,7 @@ const styles = StyleSheet.create({
     minHeight: 36,
     paddingVertical: 4,
     marginTop: Spacing.xs,
-    borderColor: '#8A2518',
+    borderColor: Colors.error,
   },
 
   // ── Elevated Arrival Card (Phase 1) ──────────────────────────────────
@@ -666,11 +668,11 @@ const styles = StyleSheet.create({
   unavailableBanner: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: '#FFFBEB',
+    backgroundColor: Colors.surfaceWarm,
     padding: Spacing.md,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: '#F6E05E',
+    borderColor: Colors.goldenSandBorder,
     marginBottom: Spacing.lg,
   },
   unavailableIcon: {
@@ -684,19 +686,19 @@ const styles = StyleSheet.create({
   },
   unavailableTitle: {
     ...Typography.subheading,
-    color: '#744210',
+    color: Colors.goldDark,
     fontWeight: '700',
   },
   unavailableSubtitle: {
     ...Typography.bodySmall,
-    color: '#975A16',
+    color: Colors.textSecondary,
     lineHeight: 20,
     marginBottom: Spacing.xs,
   },
   unavailableBtn: {
     minHeight: 38,
     paddingVertical: Spacing.xs,
-    borderColor: '#B7791F',
+    borderColor: Colors.goldDark,
   },
 
   // ── En Route Walking Card ────────────────────────────────────────────
@@ -743,26 +745,26 @@ const styles = StyleSheet.create({
 
   // ── Nearby Card (proximity = 'nearby') ───────────────────────────────
   nearbyCard: {
-    backgroundColor: '#FFFBEB',      // warm amber tint — "almost there"
+    backgroundColor: Colors.surfaceWarm,
     padding: Spacing.md,
     borderRadius: Radius.md,
     borderWidth: 1.5,
-    borderColor: '#F6CF44',          // golden ring: distinct from far/arrived
+    borderColor: Colors.goldenSand,
     marginBottom: Spacing.lg,
     ...Shadow.sm,
   },
   nearbyIconWrap: {
-    backgroundColor: '#FEF3C7',      // amber-tinted icon background
+    backgroundColor: Colors.goldenSandSoft,
   },
   nearbyDistance: {
     ...Typography.subheading,
     fontSize: 16,
     fontWeight: '700',
-    color: '#92400E',                // deep amber text for high readability
+    color: Colors.goldDark,
   },
   nearbyHint: {
     ...Typography.caption,
-    color: '#78350F',
+    color: Colors.textSecondary,
     marginTop: 2,
     lineHeight: 16,
   },
@@ -849,9 +851,9 @@ const styles = StyleSheet.create({
   devCard: {
     marginTop: Spacing.sm,
     borderRadius: Radius.md,
-    backgroundColor: '#F3EFE6',
+    backgroundColor: Colors.devSurface,
     borderWidth: 1,
-    borderColor: '#D8CFBF',
+    borderColor: Colors.devBorder,
     overflow: 'hidden',
   },
   devHeader: {
@@ -869,14 +871,14 @@ const styles = StyleSheet.create({
   devTitle: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#6B5B45',
+    color: Colors.devInk,
     letterSpacing: 0.5,
   },
   devModeTag: {
     fontSize: 9,
     fontWeight: '700',
-    backgroundColor: '#E2DAC8',
-    color: '#4A3B25',
+    backgroundColor: Colors.devTagBg,
+    color: Colors.devInk,
     paddingHorizontal: 5,
     paddingVertical: 2,
     borderRadius: 3,
@@ -884,24 +886,24 @@ const styles = StyleSheet.create({
   devToggleArrow: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#7A6B56',
+    color: Colors.devInkMuted,
   },
   devBody: {
     paddingHorizontal: Spacing.md,
     paddingBottom: Spacing.md,
     borderTopWidth: 1,
-    borderTopColor: '#E2DAC8',
+    borderTopColor: Colors.devBorder,
     paddingTop: Spacing.sm,
   },
   devCoords: {
     fontSize: 12,
-    color: '#554734',
+    color: Colors.devInk,
     fontFamily: 'monospace',
     marginBottom: 2,
   },
   devStatus: {
     fontSize: 12,
-    color: '#7A6B56',
+    color: Colors.devInkMuted,
     marginBottom: Spacing.sm,
   },
   devButtons: {
@@ -913,7 +915,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 38,
     paddingVertical: Spacing.xs,
-    borderColor: '#9E8D77',
+    borderColor: Colors.devBorder,
   },
 
   // ── Completion View ──────────────────────────────────────────────────
@@ -1030,9 +1032,9 @@ const styles = StyleSheet.create({
   quickHelpBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FAF5EE',
+    backgroundColor: Colors.surfaceWarm,
     borderWidth: 1,
-    borderColor: '#EFE1C4',
+    borderColor: Colors.goldenSandBorder,
     borderRadius: Radius.lg,
     padding: Spacing.md,
     gap: Spacing.sm + 2,
@@ -1043,7 +1045,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#F3E8D3',
+    backgroundColor: Colors.goldenSandSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1058,17 +1060,17 @@ const styles = StyleSheet.create({
     ...Typography.subheading,
     fontSize: 14,
     fontWeight: '700',
-    color: '#8A5D19',
+    color: Colors.goldDark,
   },
   quickHelpSub: {
     ...Typography.caption,
     fontSize: 11,
     lineHeight: 16,
-    color: '#6B4E1B',
+    color: Colors.textSecondary,
   },
   quickHelpArrow: {
     fontSize: 18,
-    color: '#8A5D19',
+    color: Colors.goldDark,
     fontWeight: '700',
   },
 });

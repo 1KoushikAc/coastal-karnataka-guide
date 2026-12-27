@@ -1,45 +1,70 @@
 // src/components/SectionHeader.tsx
-// Section label used to introduce content groups in a screen.
-// Renders an overline-style label, optionally with a subtitle.
+// =============================================================================
+// SectionHeader — Editorial Content Group Eyebrow (M11)
+// =============================================================================
+// Standardized section heading with high contrast, crisp letter-spacing,
+// and optional subtitle.
+// =============================================================================
 
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, type ViewStyle, type TextStyle } from 'react-native';
 import { Colors, Spacing, Typography } from '../theme';
 
-interface Props {
+export interface SectionHeaderProps {
   title: string;
   subtitle?: string;
-  /** Additional top margin — set false when the header immediately follows another element. */
+  /** Additional top margin — set false when immediately following another element. */
   spaceAbove?: boolean;
+  style?: ViewStyle;
+  titleStyle?: TextStyle;
+  subtitleStyle?: TextStyle;
 }
 
 export function SectionHeader({
   title,
   subtitle,
   spaceAbove = true,
-}: Props): React.JSX.Element {
+  style,
+  titleStyle,
+  subtitleStyle,
+}: SectionHeaderProps): React.JSX.Element {
   return (
-    <View style={[styles.container, spaceAbove && styles.spaceAbove]}>
-      <Text style={styles.title}>{title}</Text>
-      {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+    <View style={[styles.container, spaceAbove && styles.spaceAbove, style]}>
+      <Text
+        style={[styles.title, titleStyle]}
+        maxFontSizeMultiplier={1.3}
+        accessibilityRole="header"
+      >
+        {title}
+      </Text>
+      {subtitle ? (
+        <Text
+          style={[styles.subtitle, subtitleStyle]}
+          maxFontSizeMultiplier={1.3}
+        >
+          {subtitle}
+        </Text>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: Spacing.xs,
+    marginBottom: Spacing.sm,
   },
   spaceAbove: {
     marginTop: Spacing.lg,
   },
   title: {
     ...Typography.overline,
-    color: Colors.textTertiary,
+    color: Colors.laterite,
+    letterSpacing: 1.5,
   },
   subtitle: {
     ...Typography.caption,
-    color: Colors.textTertiary,
-    marginTop: 2,
+    color: Colors.textSecondary,
+    marginTop: Spacing.xxs,
+    lineHeight: 18,
   },
 });

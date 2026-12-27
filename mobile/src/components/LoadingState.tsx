@@ -1,23 +1,38 @@
 // src/components/LoadingState.tsx
-// Shown while async data is being fetched.
-// Currently the app uses static M1 data, so this is reserved for future
-// milestones that add network calls. Included here for API completeness.
+// =============================================================================
+// LoadingState — Standardized Editorial Loading View (M11)
+// =============================================================================
+// Shown while data is being prepared or loaded.
+// Aligned with the Coastal Editorial aesthetic.
+// =============================================================================
 
 import React from 'react';
-import { View, ActivityIndicator, Text, StyleSheet } from 'react-native';
+import { View, ActivityIndicator, Text, StyleSheet, type ViewStyle } from 'react-native';
 import { Colors, Spacing, Typography } from '../theme';
 
-interface Props {
+export interface LoadingStateProps {
   message?: string;
+  style?: ViewStyle;
 }
 
 export function LoadingState({
   message = 'Loading…',
-}: Props): React.JSX.Element {
+  style,
+}: LoadingStateProps): React.JSX.Element {
   return (
-    <View style={styles.container}>
+    <View
+      style={[styles.container, style]}
+      accessibilityRole="progressbar"
+      accessibilityLiveRegion="polite"
+      accessibilityLabel={message}
+    >
       <ActivityIndicator size="large" color={Colors.primary} />
-      <Text style={styles.message}>{message}</Text>
+      <Text
+        style={styles.message}
+        maxFontSizeMultiplier={1.3}
+      >
+        {message}
+      </Text>
     </View>
   );
 }
@@ -34,5 +49,6 @@ const styles = StyleSheet.create({
   message: {
     ...Typography.body,
     color: Colors.textSecondary,
+    textAlign: 'center',
   },
 });

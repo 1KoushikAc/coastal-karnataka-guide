@@ -97,12 +97,14 @@ describe('Destination Discovery & PlaceImage Presentation', () => {
   });
 
   // ---------------------------------------------------------------------------
-  // 3. Mangalore Seed Attraction Data Integrity
+  // 3. Mangalore Attraction Data Integrity
   // ---------------------------------------------------------------------------
   describe('Mangalore Attraction Data Integrity', () => {
-    it('contains verified attractions for Mangalore', () => {
-      expect(attractions).toHaveLength(18);
+    it('contains verified attractions for Mangalore (52 unique sites)', () => {
+      expect(attractions).toHaveLength(52);
       const ids = attractions.map((a) => a.id);
+
+      // Verify all 18 original seed attractions remain 100% intact
       expect(ids).toContain('kadri-manjunatha-temple');
       expect(ids).toContain('st-aloysius-chapel');
       expect(ids).toContain('sultan-battery');
@@ -121,6 +123,30 @@ describe('Destination Discovery & PlaceImage Presentation', () => {
       expect(ids).toContain('swami-vivekananda-planetarium');
       expect(ids).toContain('sharavu-mahaganapathi-temple');
       expect(ids).toContain('car-street-venkataramana-temple');
+
+      // Verify no duplicate IDs
+      const uniqueIds = new Set(ids);
+      expect(uniqueIds.size).toBe(52);
+    });
+
+    it('covers all six destination categories from the verified guide', () => {
+      const categoriesFound = new Set(attractions.map((a) => a.catalogueCategory));
+      expect(categoriesFound.has('Beaches & Coastal Stretches')).toBe(true);
+      expect(categoriesFound.has('Historic Temples')).toBe(true);
+      expect(categoriesFound.has('Churches, Cathedrals & Mosques')).toBe(true);
+      expect(categoriesFound.has('Heritage Landmarks, Museums & Cultural Quarters')).toBe(true);
+      expect(categoriesFound.has('Parks, Nature Reserves, Dams & Viewpoints')).toBe(true);
+      expect(categoriesFound.has('Nearby Day-Trip Destinations')).toBe(true);
+    });
+
+    it('covers all six regional groupings for route planning', () => {
+      const regionsFound = new Set(attractions.map((a) => a.regionGroup));
+      expect(regionsFound.has('northern-mangaluru')).toBe(true);
+      expect(regionsFound.has('central-mangaluru')).toBe(true);
+      expect(regionsFound.has('southern-mangaluru')).toBe(true);
+      expect(regionsFound.has('eastern-outskirts')).toBe(true);
+      expect(regionsFound.has('nearby-coastal')).toBe(true);
+      expect(regionsFound.has('nearby-western-ghats')).toBe(true);
     });
 
     it('each attraction has valid coordinates, categories, and descriptions', () => {
@@ -134,11 +160,11 @@ describe('Destination Discovery & PlaceImage Presentation', () => {
         expect(typeof attr.coordinates.longitude).toBe('number');
         expect(isNaN(attr.coordinates.latitude)).toBe(false);
         expect(isNaN(attr.coordinates.longitude)).toBe(false);
-        // Valid Mangalore coordinate bounding box (~12.8 to 13.0 N, 74.7 to 74.9 E)
+        // Valid Coastal Karnataka coordinate bounding box (~12.7 to 13.4 N, 74.7 to 75.05 E)
         expect(attr.coordinates.latitude).toBeGreaterThan(12.7);
-        expect(attr.coordinates.latitude).toBeLessThan(13.1);
+        expect(attr.coordinates.latitude).toBeLessThan(13.4);
         expect(attr.coordinates.longitude).toBeGreaterThan(74.7);
-        expect(attr.coordinates.longitude).toBeLessThan(75.0);
+        expect(attr.coordinates.longitude).toBeLessThan(75.05);
       }
     });
 
@@ -165,10 +191,10 @@ describe('Destination Discovery & PlaceImage Presentation', () => {
   // 4. Destination & Curated Tour Differentiation
   // ---------------------------------------------------------------------------
   describe('Destination & Tour Differentiation', () => {
-    it('mangalore destination scopes all 18 attractions and the curated tour', () => {
+    it('mangalore destination scopes all 52 attractions and the curated tour', () => {
       const dest = destinations.find((d) => d.id === 'mangalore');
       expect(dest).toBeDefined();
-      expect(dest?.attractionIds).toHaveLength(18);
+      expect(dest?.attractionIds).toHaveLength(52);
       expect(dest?.tourIds).toContain('mangalore-heritage-walk');
     });
 
@@ -195,6 +221,87 @@ describe('Destination Discovery & PlaceImage Presentation', () => {
 
       // Tannirbhavi Beach is custom-only (separated across river ferry)
       expect(curatedStopIds.has('tannirbhavi-beach')).toBe(false);
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // 5. Phase 7 Validation Checks: Filtering, Deduplication & Fallbacks
+  // ---------------------------------------------------------------------------
+  describe('Phase 7: Advanced Filtering, Deduplication & Fallback Handling', () => {
+    it('verifies no duplicate destination records exist in data registry', () => {
+      const destIds = destinations.map((d) => d.id);
+      const uniqueDestIds = new Set(destIds);
+      expect(destIds.length).toBe(uniqueDestIds.size);
+    });
+
+    it('correctly filters attractions by catalogue category across all 6 tiers', () => {
+      const beaches = attractions.filter((a) => a.catalogueCategory === 'Beaches & Coastal Stretches');
+      expect(beaches).toHaveLength(11);
+
+      const temples = attractions.filter((a) => a.catalogueCategory === 'Historic Temples');
+      expect(temples).toHaveLength(13);
+
+      const churchesAndMosques = attractions.filter((a) => a.catalogueCategory === 'Churches, Cathedrals & Mosques');
+      expect(churchesAndMosques).toHaveLength(8);
+
+      const heritageAndMuseums = attractions.filter((a) => a.catalogueCategory === 'Heritage Landmarks, Museums & Cultural Quarters');
+      expect(heritageAndMuseums).toHaveLength(5);
+
+      const natureAndParks = attractions.filter((a) => a.catalogueCategory === 'Parks, Nature Reserves, Dams & Viewpoints');
+      expect(natureAndParks).toHaveLength(11);
+
+      const dayTrips = attractions.filter((a) => a.catalogueCategory === 'Nearby Day-Trip Destinations');
+      expect(dayTrips).toHaveLength(4);
+    });
+
+    it('correctly filters attractions by regional groups', () => {
+      const north = attractions.filter((a) => a.regionGroup === 'northern-mangaluru');
+      expect(north.length).toBeGreaterThan(0);
+
+      const central = attractions.filter((a) => a.regionGroup === 'central-mangaluru');
+      expect(central.length).toBeGreaterThan(0);
+
+      const south = attractions.filter((a) => a.regionGroup === 'southern-mangaluru');
+      expect(south.length).toBeGreaterThan(0);
+
+      const east = attractions.filter((a) => a.regionGroup === 'eastern-outskirts');
+      expect(east.length).toBeGreaterThan(0);
+
+      const coastal = attractions.filter((a) => a.regionGroup === 'nearby-coastal');
+      expect(coastal.length).toBeGreaterThan(0);
+
+      const ghats = attractions.filter((a) => a.regionGroup === 'nearby-western-ghats');
+      expect(ghats.length).toBeGreaterThan(0);
+    });
+
+    it('handles missing images gracefully with category-colored fallback', () => {
+      // Unmapped / missing asset key
+      const unmapped = resolveImageSource('non-existent-placeholder-xyz');
+      expect(unmapped).toBeUndefined();
+
+      // PlaceImage renders fallback view without error
+      const fallbackComponent = (
+        <PlaceImage
+          source={unmapped}
+          category="nature"
+          label="Adyar Falls"
+          isPlaceholder={true}
+          height={200}
+        />
+      );
+      expect(fallbackComponent).toBeDefined();
+      expect(fallbackComponent.props.category).toBe('nature');
+    });
+
+    it('handles coordinate verification and ensures no NaN or out-of-range coordinates', () => {
+      for (const a of attractions) {
+        expect(Number.isFinite(a.coordinates.latitude)).toBe(true);
+        expect(Number.isFinite(a.coordinates.longitude)).toBe(true);
+        expect(a.coordinates.latitude).toBeGreaterThan(12.0);
+        expect(a.coordinates.latitude).toBeLessThan(14.0);
+        expect(a.coordinates.longitude).toBeGreaterThan(74.0);
+        expect(a.coordinates.longitude).toBeLessThan(76.0);
+      }
     });
   });
 });

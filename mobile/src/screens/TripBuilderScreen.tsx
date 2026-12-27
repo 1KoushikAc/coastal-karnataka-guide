@@ -377,11 +377,11 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.xxl,
   },
   destinationCard: {
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.surfaceWarm,
     padding: Spacing.lg,
     borderRadius: Radius.lg,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: Colors.goldenSandBorder,
     ...Shadow.sm,
   },
   destinationBadge: {
@@ -462,7 +462,7 @@ const styles = StyleSheet.create({
   },
   optionCardSelected: {
     borderColor: Colors.primary,
-    backgroundColor: '#F2F7FC',
+    backgroundColor: Colors.surfaceCoastal,
   },
   radioDot: {
     width: 20,
@@ -552,9 +552,9 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   skipItemExcluded: {
-    backgroundColor: '#F8F6F4',
-    borderColor: '#E6E0D8',
-    opacity: 0.65,
+    backgroundColor: Colors.surfaceMist,
+    borderColor: Colors.lavenderBorder,
+    opacity: 0.72,
   },
   skipTextCol: {
     flex: 1,
@@ -603,11 +603,11 @@ const styles = StyleSheet.create({
     color: Colors.primary,
   },
   footer: {
-    backgroundColor: Colors.background,
+    backgroundColor: Colors.surface,
     paddingHorizontal: Spacing.lg,
     paddingTop: Spacing.md,
     paddingBottom: Spacing.lg,
     borderTopWidth: 1,
-    borderTopColor: Colors.divider,
+    borderTopColor: Colors.border,
   },
 });

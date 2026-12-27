@@ -391,16 +391,16 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   tipsBox: {
-    backgroundColor: '#FAF5EE',
+    backgroundColor: Colors.surfaceWarm,
     borderRadius: Radius.md,
     padding: Spacing.md,
     borderWidth: 1,
-    borderColor: '#E8DEC8',
+    borderColor: Colors.goldenSandBorder,
     gap: Spacing.sm,
   },
   tipsHeading: {
     ...Typography.overline,
-    color: '#8A6836',
+    color: Colors.goldDark,
     letterSpacing: 1.2,
   },
   tipRow: {
@@ -414,17 +414,17 @@ const styles = StyleSheet.create({
   },
   tipText: {
     ...Typography.bodySmall,
-    color: '#554734',
+    color: Colors.textPrimary,
     flex: 1,
     lineHeight: 20,
     fontSize: 13,
   },
   stickyFooter: {
-    backgroundColor: Colors.background,
+    backgroundColor: Colors.surfaceCoastal,
     paddingHorizontal: Spacing.lg,
     paddingTop: Spacing.md,
     paddingBottom: Spacing.lg,
     borderTopWidth: 1,
-    borderTopColor: Colors.divider,
+    borderTopColor: Colors.arabianSeaBorder,
   },
 });

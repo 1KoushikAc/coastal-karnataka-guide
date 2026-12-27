@@ -597,13 +597,13 @@ export function QuickHelpScreen({ route, navigation }: Props): React.JSX.Element
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: Colors.backgroundClean,
   },
   tabBar: {
     flexDirection: 'row',
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.surfaceCoastal,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    borderBottomColor: Colors.arabianSeaBorder,
     paddingHorizontal: Spacing.sm,
   },
   tabButton: {
@@ -658,9 +658,9 @@ const styles = StyleSheet.create({
   },
   reminderCard: {
     flexDirection: 'row',
-    backgroundColor: '#FAF5EE',
+    backgroundColor: Colors.surfaceWarm,
     borderWidth: 1,
-    borderColor: '#EFE1C4',
+    borderColor: Colors.goldenSandBorder,
     borderRadius: Radius.lg,
     padding: Spacing.md,
     gap: Spacing.sm + 2,
@@ -678,13 +678,13 @@ const styles = StyleSheet.create({
     ...Typography.subheading,
     fontSize: 15,
     fontWeight: '700',
-    color: '#8A5D19',
+    color: Colors.goldDark,
   },
   reminderBody: {
     ...Typography.bodySmall,
     fontSize: 13,
     lineHeight: 19,
-    color: '#5C4318',
+    color: Colors.textPrimary,
   },
   phraseCard: {
     backgroundColor: Colors.surface,
@@ -715,7 +715,7 @@ const styles = StyleSheet.create({
     lineHeight: 22,
   },
   tuluContainer: {
-    backgroundColor: '#F5F8FC',
+    backgroundColor: Colors.surfaceCoastal,
     paddingHorizontal: Spacing.sm + 2,
     paddingVertical: 8,
     borderRadius: Radius.sm,
@@ -753,11 +753,11 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
   },
   respectBox: {
-    backgroundColor: '#FAF5EE',
+    backgroundColor: Colors.surfaceWarm,
     padding: Spacing.sm,
     borderRadius: Radius.xs,
     borderWidth: 1,
-    borderColor: '#EFE1C4',
+    borderColor: Colors.goldenSandBorder,
     gap: 2,
     marginTop: 2,
   },
@@ -765,17 +765,17 @@ const styles = StyleSheet.create({
     ...Typography.caption,
     fontSize: 11,
     fontWeight: '700',
-    color: '#8A5D19',
+    color: Colors.goldDark,
   },
   respectItem: {
     ...Typography.caption,
     fontSize: 12,
-    color: '#5C4318',
+    color: Colors.textSecondary,
     lineHeight: 16,
   },
   respectBold: {
     fontWeight: '700',
-    color: '#3D2A08',
+    color: Colors.textPrimary,
   },
   phraseFooter: {
     paddingTop: 4,
@@ -813,16 +813,18 @@ const styles = StyleSheet.create({
     color: Colors.primary,
   },
   culturalBadge: {
-    backgroundColor: '#EAF5EE',
+    backgroundColor: Colors.surfaceNature,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: Radius.xs,
+    borderWidth: 1,
+    borderColor: Colors.coconutGreenBorder,
   },
   culturalBadgeText: {
     ...Typography.caption,
     fontSize: 10,
     fontWeight: '700',
-    color: '#1B6B3E',
+    color: Colors.coconutGreenDark,
   },
   expressionEnglish: {
     ...Typography.body,
@@ -838,9 +840,9 @@ const styles = StyleSheet.create({
   },
   disclaimerCard: {
     flexDirection: 'row',
-    backgroundColor: '#F7F8FA',
+    backgroundColor: Colors.surfaceMist,
     borderWidth: 1,
-    borderColor: '#E2E6EC',
+    borderColor: Colors.lavenderBorder,
     borderRadius: Radius.md,
     padding: Spacing.md,
     gap: Spacing.sm,
@@ -891,7 +893,7 @@ const styles = StyleSheet.create({
   examplesList: {
     marginTop: 6,
     gap: 3,
-    backgroundColor: '#FBF9F6',
+    backgroundColor: Colors.warmNeutral,
     padding: Spacing.sm,
     borderRadius: Radius.xs,
   },
@@ -911,11 +913,11 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   privacyNote: {
-    backgroundColor: '#F3F7FA',
+    backgroundColor: Colors.surfaceMist,
     padding: Spacing.sm + 2,
     borderRadius: Radius.sm,
     borderWidth: 1,
-    borderColor: '#D8E5F0',
+    borderColor: Colors.lavenderBorder,
   },
   privacyNoteText: {
     ...Typography.caption,
@@ -992,9 +994,9 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   smsActionBtn: {
-    backgroundColor: '#EAF3FB',
+    backgroundColor: Colors.surfaceCoastal,
     borderWidth: 1,
-    borderColor: '#C7DDF6',
+    borderColor: Colors.arabianSeaBorder,
   },
   smsActionBtnText: {
     ...Typography.button,
@@ -1045,11 +1047,11 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
   },
   formErrorBox: {
-    backgroundColor: '#FDECEA',
+    backgroundColor: Colors.errorLight,
     padding: Spacing.sm,
     borderRadius: Radius.xs,
     borderWidth: 1,
-    borderColor: '#F8B4AF',
+    borderColor: Colors.errorBorder,
   },
   formErrorText: {
     ...Typography.caption,
@@ -1081,9 +1083,9 @@ const styles = StyleSheet.create({
   },
   emergencyHeroCard: {
     flexDirection: 'row',
-    backgroundColor: '#FFF5F5',
+    backgroundColor: Colors.errorLight,
     borderWidth: 1,
-    borderColor: '#FED7D7',
+    borderColor: Colors.errorBorder,
     borderRadius: Radius.lg,
     padding: Spacing.md,
     gap: Spacing.sm + 2,
@@ -1101,13 +1103,13 @@ const styles = StyleSheet.create({
     ...Typography.subheading,
     fontSize: 15,
     fontWeight: '700',
-    color: '#9B2C2C',
+    color: Colors.error,
   },
   emergencyHeroBody: {
     ...Typography.bodySmall,
     fontSize: 13,
     lineHeight: 19,
-    color: '#742A2A',
+    color: Colors.errorDark,
   },
   emergencyCard: {
     backgroundColor: Colors.surface,
@@ -1124,18 +1126,18 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   emergencyNumberPill: {
-    backgroundColor: '#F7EBEB',
+    backgroundColor: Colors.errorLight,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: Radius.xs,
     borderWidth: 1,
-    borderColor: '#E6B8B8',
+    borderColor: Colors.errorBorder,
   },
   emergencyNumberText: {
     ...Typography.button,
     fontSize: 13,
     fontWeight: '800',
-    color: '#A82828',
+    color: Colors.error,
   },
   emergencyTitle: {
     ...Typography.subheading,
@@ -1170,9 +1172,9 @@ const styles = StyleSheet.create({
   },
   emergencyCallBtn: {
     marginTop: 4,
-    backgroundColor: '#F5F8FC',
+    backgroundColor: Colors.surfaceCoastal,
     borderWidth: 1,
-    borderColor: '#D4E2F2',
+    borderColor: Colors.arabianSeaBorder,
     paddingVertical: 9,
     paddingHorizontal: Spacing.md,
     borderRadius: Radius.sm,
@@ -1186,7 +1188,7 @@ const styles = StyleSheet.create({
   },
   disclaimerBottomBox: {
     padding: Spacing.md,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: Colors.warmNeutral,
     borderRadius: Radius.sm,
     borderWidth: 1,
     borderColor: Colors.border,

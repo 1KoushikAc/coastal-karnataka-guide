@@ -11,6 +11,7 @@ import { WelcomeScreen } from '../screens/WelcomeScreen';
 import { TripBuilderScreen } from '../screens/TripBuilderScreen';
 import { PersonalizedTourPreviewScreen } from '../screens/PersonalizedTourPreviewScreen';
 import { ChooseInterestScreen } from '../screens/ChooseInterestScreen';
+import { AttractionDetailScreen } from '../screens/AttractionDetailScreen';
 import { ChooseTourScreen } from '../screens/ChooseTourScreen';
 import { TourPreviewScreen } from '../screens/TourPreviewScreen';
 import { ActiveTourScreen } from '../screens/ActiveTourScreen';
@@ -25,14 +26,19 @@ function QuickHelpHeaderButton({ onPress }: { onPress: () => void }): React.JSX.
       accessibilityRole="button"
       accessibilityLabel="Open Quick Help"
       style={{
-        paddingHorizontal: 10,
-        paddingVertical: 5,
-        backgroundColor: 'rgba(255, 255, 255, 0.16)',
-        borderRadius: 14,
+        paddingHorizontal: 12,
+        paddingVertical: 6,
+        minHeight: 34,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: Colors.surfaceCoastal,
+        borderRadius: 17,
+        borderWidth: 1,
+        borderColor: Colors.arabianSeaBorder,
       }}
-      activeOpacity={0.7}
+      activeOpacity={0.75}
     >
-      <Text style={{ color: Colors.white, fontSize: 12, fontWeight: '600' }}>
+      <Text style={{ color: Colors.primary, fontSize: 12, fontWeight: '600', letterSpacing: 0.2 }}>
         Quick Help
       </Text>
     </TouchableOpacity>
@@ -46,11 +52,11 @@ export function RootNavigator(): React.JSX.Element {
     <Stack.Navigator
       initialRouteName="Welcome"
       screenOptions={{
-        headerStyle: { backgroundColor: Colors.ocean },
-        headerTintColor: Colors.white,
-        headerTitleStyle: { fontWeight: '600', fontSize: 17 },
+        headerStyle: { backgroundColor: Colors.surface },
+        headerTintColor: Colors.primary,
+        headerTitleStyle: { fontWeight: '700', fontSize: 17, color: Colors.textPrimary },
         headerShadowVisible: false,
-        contentStyle: { backgroundColor: Colors.sandLight },
+        contentStyle: { backgroundColor: Colors.background },
       }}
     >
       <Stack.Screen
@@ -83,6 +89,16 @@ export function RootNavigator(): React.JSX.Element {
         component={ChooseInterestScreen}
         options={({ navigation }) => ({
           title: 'Choose Your Interest',
+          headerRight: () => (
+            <QuickHelpHeaderButton onPress={() => navigation.navigate('QuickHelp', { source: 'destination' })} />
+          ),
+        })}
+      />
+      <Stack.Screen
+        name="AttractionDetail"
+        component={AttractionDetailScreen}
+        options={({ navigation }) => ({
+          title: 'Destination Details',
           headerRight: () => (
             <QuickHelpHeaderButton onPress={() => navigation.navigate('QuickHelp', { source: 'destination' })} />
           ),
@@ -136,7 +152,9 @@ export function RootNavigator(): React.JSX.Element {
           component={DevLocationDiagnosticScreen}
           options={{
             title: 'GPS Diagnostic (Dev)',
-            headerStyle: { backgroundColor: '#4A3B25' },
+            headerStyle: { backgroundColor: Colors.devSurface },
+            headerTintColor: Colors.devInk,
+            headerTitleStyle: { fontWeight: '700', fontSize: 17, color: Colors.devInk },
           }}
         />
       )}

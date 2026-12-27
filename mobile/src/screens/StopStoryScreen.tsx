@@ -258,7 +258,7 @@ export function StopStoryScreen({ route, navigation }: Props): React.JSX.Element
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: Colors.backgroundReading,
   },
   topBar: {
     flexDirection: 'row',
@@ -321,18 +321,18 @@ const styles = StyleSheet.create({
   },
   observationCard: {
     flexDirection: 'row',
-    backgroundColor: '#FDF9F0',
+    backgroundColor: Colors.surfaceMist,
     borderRadius: Radius.md,
     padding: Spacing.md,
     borderWidth: 1,
-    borderColor: '#EFE1C4',
+    borderColor: Colors.lavenderBorder,
     gap: Spacing.md,
   },
   observationIconWrap: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#FAF0DB',
+    backgroundColor: Colors.lavenderSoft,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 2,
@@ -346,14 +346,14 @@ const styles = StyleSheet.create({
   },
   observationHeading: {
     ...Typography.overline,
-    color: '#8C6826',
+    color: Colors.lavenderAccent,
     letterSpacing: 1.2,
     fontSize: 10,
     fontWeight: '700',
   },
   observationBody: {
     ...Typography.bodySmall,
-    color: '#554228',
+    color: Colors.textPrimary,
     lineHeight: 20,
     fontSize: 13,
   },
@@ -391,7 +391,7 @@ const styles = StyleSheet.create({
   },
   storyParagraph: {
     ...Typography.editorialBody,
-    color: '#2A3342',
+    color: Colors.textPrimary,
     lineHeight: 27,
     fontSize: 15,
   },
@@ -408,11 +408,11 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
   },
   visitingCard: {
-    backgroundColor: Colors.surfaceElevated,
+    backgroundColor: Colors.surfaceCoastal,
     borderRadius: Radius.md,
     padding: Spacing.md,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: Colors.arabianSeaBorder,
     gap: Spacing.sm,
   },
   visitingEyebrow: {

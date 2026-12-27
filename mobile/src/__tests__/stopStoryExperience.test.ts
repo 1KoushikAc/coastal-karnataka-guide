@@ -377,3 +377,45 @@ describe('M6.5 — 6. All stops have complete resolvable data for the story scre
     }
   });
 });
+
+// ---------------------------------------------------------------------------
+// 7. Regression: Tour completion summary shows proper attraction names
+// ---------------------------------------------------------------------------
+// Guards against regression of the bug where the completion screen rendered
+// stop.id string manipulation (e.g. "kadri temple") instead of the full
+// attraction.name (e.g. "Kadri Manjunatha Temple").
+// ---------------------------------------------------------------------------
+
+describe('M6.5 — 7. Tour completion summary resolves proper attraction names', () => {
+  test('each curated tour stop resolves a non-null attraction with a proper name', () => {
+    for (const stop of heritageTour.stops) {
+      const attraction = attractions.find((a) => a.id === stop.attractionId);
+      expect(attraction).not.toBeUndefined();
+      // The resolved name must be a proper noun string, not a kebab-case ID fragment
+      expect(attraction!.name.length).toBeGreaterThan(0);
+      // Must NOT be derived from stop.id string manipulation
+      const idDerived = stop.id.replace('stop-', '').replace(/-/g, ' ');
+      expect(attraction!.name).not.toBe(idDerived);
+    }
+  });
+
+  test('attraction names for all 4 heritage stops are fully capitalised proper nouns', () => {
+    const expectedNames = [
+      'Kadri Manjunatha Temple',
+      'St. Aloysius Chapel',
+      'Mangaladevi Temple',
+      'Sultan Battery',
+    ];
+    for (let i = 0; i < heritageTour.stops.length; i++) {
+      const attraction = attractions.find((a) => a.id === heritageTour.stops[i].attractionId)!;
+      expect(attraction.name).toBe(expectedNames[i]);
+    }
+  });
+
+  test('stop.attractionId is always a non-empty string on all tour stops', () => {
+    for (const stop of heritageTour.stops) {
+      expect(typeof stop.attractionId).toBe('string');
+      expect(stop.attractionId.length).toBeGreaterThan(0);
+    }
+  });
+});

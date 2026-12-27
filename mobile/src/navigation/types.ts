@@ -11,6 +11,10 @@ export type RootStackParamList = {
     planId: string;
   };
   ChooseInterest: undefined;
+  AttractionDetail: {
+    /** Existing attraction ID resolved against the shared destination catalogue */
+    attractionId: string;
+  };
   ChooseTour: {
     /** The category selected on the ChooseInterest screen */
     category: string;

@@ -1,27 +1,61 @@
 // src/components/EmptyState.tsx
-// Shown when a list or section has no content.
-// Consistent empty-state treatment across the app.
+// =============================================================================
+// EmptyState — Standardized Editorial Empty View (M11)
+// =============================================================================
+// Shown when a collection, query, or screen has no items.
+// Offers clear explanation and optional action CTA.
+// =============================================================================
 
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, type ViewStyle } from 'react-native';
 import { Colors, Spacing, Typography } from '../theme';
+import { PrimaryButton } from './PrimaryButton';
 
-interface Props {
-  icon?: string;   // emoji icon
+export interface EmptyStateProps {
+  icon?: string;
   title: string;
   body?: string;
+  actionLabel?: string;
+  onAction?: () => void;
+  style?: ViewStyle;
 }
 
 export function EmptyState({
   icon = '🗺️',
   title,
   body,
-}: Props): React.JSX.Element {
+  actionLabel,
+  onAction,
+  style,
+}: EmptyStateProps): React.JSX.Element {
   return (
-    <View style={styles.container}>
-      <Text style={styles.icon}>{icon}</Text>
-      <Text style={styles.title}>{title}</Text>
-      {body ? <Text style={styles.body}>{body}</Text> : null}
+    <View
+      style={[styles.container, style]}
+      accessibilityRole="text"
+    >
+      <Text style={styles.icon} accessibilityElementsHidden>
+        {icon}
+      </Text>
+      <Text
+        style={styles.title}
+        maxFontSizeMultiplier={1.3}
+        accessibilityRole="header"
+      >
+        {title}
+      </Text>
+      {body ? (
+        <Text
+          style={styles.body}
+          maxFontSizeMultiplier={1.3}
+        >
+          {body}
+        </Text>
+      ) : null}
+      {actionLabel && onAction ? (
+        <View style={styles.actionWrap}>
+          <PrimaryButton label={actionLabel} onPress={onAction} />
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -48,5 +82,10 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
     textAlign: 'center',
     lineHeight: 24,
+  },
+  actionWrap: {
+    marginTop: Spacing.md,
+    width: '100%',
+    maxWidth: 280,
   },
 });

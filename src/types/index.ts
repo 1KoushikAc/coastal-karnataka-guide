@@ -31,6 +31,36 @@ export type Category =
   | 'culture';
 
 // ---------------------------------------------------------------------------
+// Geographic Scope & Regional Grouping (M11)
+// ---------------------------------------------------------------------------
+
+export type GeographicScope =
+  | 'mangaluru-city'
+  | 'greater-mangaluru'
+  | 'nearby-day-trip';
+
+export type RegionGroup =
+  | 'northern-mangaluru'
+  | 'central-mangaluru'
+  | 'southern-mangaluru'
+  | 'eastern-outskirts'
+  | 'nearby-coastal'
+  | 'nearby-western-ghats';
+
+export type VerificationStatus =
+  | 'founder-reviewed'
+  | 'independently-verified'
+  | 'pending-verification';
+
+export type CatalogueCategory =
+  | 'Beaches & Coastal Stretches'
+  | 'Historic Temples'
+  | 'Churches, Cathedrals & Mosques'
+  | 'Heritage Landmarks, Museums & Cultural Quarters'
+  | 'Parks, Nature Reserves, Dams & Viewpoints'
+  | 'Nearby Day-Trip Destinations';
+
+// ---------------------------------------------------------------------------
 // ImageReference
 // Standard reference for attraction photos and tour hero assets.
 // Points to an abstract assetKey resolved by the platform asset registry.
@@ -91,13 +121,26 @@ export interface Attraction {
   id: string;                        // e.g. "kadri-temple"
   cityId: string;                    // foreign key → City.id / Destination.id
   name: string;
+  alternateNames?: string[];         // Alternate or local language names (e.g. Tulu, Kannada)
   coordinates: Coordinates;
   categories: Category[];
+  catalogueCategory?: CatalogueCategory; // 6 core guide categories
+  subcategory?: string;              // Specific place subcategory (e.g. "Beach", "Temple", "Museum")
+  geographicScope?: GeographicScope; // Distance / city boundary tier
+  regionGroup?: RegionGroup;         // Sub-zonal regional cluster
+  locality?: string;                 // Neighborhood or suburb (e.g. "Bolar", "Kadri")
   shortDescription: string;          // 1–2 sentences shown on the map card
+  historicalSignificance?: string;   // Historical or cultural provenance context
+  visitorHighlights?: string[];      // Bullet points of what to see or do
+  bestVisitingTime?: string;         // Recommended time of day or season
+  visitorTips?: string[];            // Practical advice for travelers
+  safetyInfo?: string;               // Safety guidance or warnings (e.g. sea currents, rocks)
   estimatedVisitDurationMinutes: number;
   sources: string[];                 // URLs or book references for verification
   image: ImageReference;             // Photo or placeholder image reference
   admission?: AdmissionFee;          // Optional verified admission info
+  verificationStatus?: VerificationStatus; // Founder-reviewed vs. independently verified
+  distanceFromCityCenterKm?: number; // Approximate distance from Hampankatta
 }
 
 // ---------------------------------------------------------------------------

@@ -6,13 +6,14 @@
 // an image-led showcase of all verified local landmarks.
 // =============================================================================
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
+  TextInput,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -21,10 +22,18 @@ import { Colors, Spacing, Typography, Radius, Shadow } from '../theme';
 import { InterestItem } from '../components/InterestItem';
 import { PlaceImage } from '../components/PlaceImage';
 import { CategoryPill } from '../components/CategoryPill';
+import { EmptyState } from '../components/EmptyState';
 import { resolveImageSource } from '../utils/images';
 import type { RootStackParamList } from '../navigation/types';
 import type { Category, Attraction } from '@shared-types/index';
 import { tours, attractions } from '@data/index';
+import {
+  searchAttractions,
+  getDiscoveryCollections,
+  getStoryAvailability,
+  getRelatedAttractions,
+  type DiscoveryCollectionId,
+} from '../engine/discovery';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ChooseInterest'>;
 
@@ -101,6 +110,37 @@ export function ChooseInterestScreen({ navigation }: Props): React.JSX.Element {
     return new Set(curatedTour?.stops.map((s) => s.attractionId) ?? []);
   }, [curatedTour]);
 
+  // M12: Discovery Search & Collection State
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCollection, setSelectedCollection] = useState<DiscoveryCollectionId | null>(null);
+  const [audioOnly, setAudioOnly] = useState(false);
+
+  const collections = useMemo(() => getDiscoveryCollections(), []);
+
+  // Filtered attractions based on search and collection/audio toggles
+  const searchResults = useMemo(() => {
+    return searchAttractions(searchQuery, {
+      collectionId: selectedCollection ?? undefined,
+      hasAudioStoryOnly: audioOnly,
+    });
+  }, [searchQuery, selectedCollection, audioOnly]);
+
+  const displayedAttractions = useMemo(() => {
+    return searchResults.map((r) => r.attraction);
+  }, [searchResults]);
+
+  const isFiltered = Boolean(searchQuery.trim() || selectedCollection || audioOnly);
+
+  const handleClearFilters = () => {
+    setSearchQuery('');
+    setSelectedCollection(null);
+    setAudioOnly(false);
+  };
+
+  const handleOpenDetail = (attr: Attraction) => {
+    navigation.navigate('AttractionDetail', { attractionId: attr.id });
+  };
+
   const handleLandmarkAction = (attr: Attraction) => {
     if (curatedStopAttractionIds.has(attr.id) && curatedTour) {
       navigation.navigate('TourPreview', { tourId: curatedTour.id });
@@ -120,7 +160,7 @@ export function ChooseInterestScreen({ navigation }: Props): React.JSX.Element {
           <Text style={styles.eyebrow}>DESTINATION DISCOVERY</Text>
           <Text style={styles.heading}>Explore Mangalore</Text>
           <Text style={styles.subheading}>
-            Browse curated walking themes or explore the five verified landmarks of the coastal city.
+            Browse curated walking themes or explore {attractions.length} verified landmarks across the coastal city.
           </Text>
         </View>
 
@@ -166,68 +206,257 @@ export function ChooseInterestScreen({ navigation }: Props): React.JSX.Element {
           </TouchableOpacity>
         </View>
 
-        {/* ── 3. Featured Mangalore Landmarks (Image-Led) ──── */}
+        {/* ── 3. Featured Mangalore Landmarks (Image-Led & Smart Discovery) ──── */}
         <View style={styles.section}>
           <View style={styles.landmarksHeader}>
-            <Text style={styles.sectionTitle}>MANGALORE LANDMARKS ({attractions.length})</Text>
+            <Text style={styles.sectionTitle}>
+              MANGALORE LANDMARKS ({isFiltered ? `${displayedAttractions.length}/${attractions.length}` : attractions.length})
+            </Text>
             <Text style={styles.landmarksHint}>Verified heritage places</Text>
           </View>
 
-          <View style={styles.landmarksList}>
-            {attractions.map((attr) => {
-              const primaryCategory = attr.categories[0] ?? 'history';
-              const isIncludedInCurated = curatedStopAttractionIds.has(attr.id);
+          {/* Search Bar */}
+          <View style={styles.searchBarContainer}>
+            <Text style={styles.searchIcon}>🔍</Text>
+            <TextInput
+              style={styles.searchInput}
+              placeholder="Search places, beaches, temples, areas..."
+              placeholderTextColor={Colors.textTertiary}
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              autoCapitalize="none"
+              autoCorrect={false}
+              clearButtonMode="while-editing"
+              accessibilityLabel="Search attractions"
+            />
+            {searchQuery.length > 0 && (
+              <TouchableOpacity
+                onPress={() => setSearchQuery('')}
+                style={styles.clearSearchBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Clear search input"
+              >
+                <Text style={styles.clearSearchText}>✕</Text>
+              </TouchableOpacity>
+            )}
+          </View>
 
+          {/* Curated Collections & Audio Filter Chips */}
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.filterChipsRow}
+          >
+            <TouchableOpacity
+              style={[
+                styles.filterChip,
+                !selectedCollection && !audioOnly && styles.filterChipActive,
+              ]}
+              onPress={() => {
+                setSelectedCollection(null);
+                setAudioOnly(false);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Show all attractions"
+            >
+              <Text
+                style={[
+                  styles.filterChipText,
+                  !selectedCollection && !audioOnly && styles.filterChipTextActive,
+                ]}
+              >
+                All ({attractions.length})
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.filterChip,
+                audioOnly && styles.filterChipActiveAudio,
+              ]}
+              onPress={() => setAudioOnly((prev) => !prev)}
+              accessibilityRole="button"
+              accessibilityLabel="Toggle destinations with curated stories only"
+            >
+              <Text
+                style={[
+                  styles.filterChipText,
+                  audioOnly && styles.filterChipTextActiveAudio,
+                ]}
+              >
+                📖 Curated Stories (18)
+              </Text>
+            </TouchableOpacity>
+
+            {collections.map((col) => {
+              const isSelected = selectedCollection === col.id;
               return (
-                <View key={attr.id} style={styles.landmarkCard}>
-                  {/* Visual banner */}
-                  <PlaceImage
-                    source={resolveImageSource(attr.image?.assetKey)}
-                    category={primaryCategory}
-                    label={attr.name}
-                    isPlaceholder={attr.image?.isPlaceholder}
-                    height={130}
-                    style={styles.landmarkImage}
-                  />
-
-                  {/* Body Content */}
-                  <View style={styles.landmarkBody}>
-                    <View style={styles.landmarkMetaRow}>
-                      <CategoryPill category={primaryCategory} />
-                      <View style={styles.admissionBadge}>
-                        <Text style={styles.admissionText}>
-                          {attr.admission?.isFree ? 'Free Admission' : 'Admission site'}
-                        </Text>
-                      </View>
-                      <Text style={styles.durationChip}>
-                        ⏱ ~{attr.estimatedVisitDurationMinutes}m
-                      </Text>
-                    </View>
-
-                    <Text style={styles.landmarkName}>{attr.name}</Text>
-
-                    <Text style={styles.landmarkDesc} numberOfLines={2}>
-                      {attr.shortDescription}
-                    </Text>
-
-                    {/* Action link */}
-                    <TouchableOpacity
-                      style={styles.landmarkAction}
-                      onPress={() => handleLandmarkAction(attr)}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Explore ${attr.name}`}
-                    >
-                      <Text style={styles.landmarkActionText}>
-                        {isIncludedInCurated
-                          ? 'Included in Mangalore Heritage Walk →'
-                          : 'Include in Custom Guide →'}
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
+                <TouchableOpacity
+                  key={col.id}
+                  style={[
+                    styles.filterChip,
+                    isSelected && styles.filterChipActive,
+                  ]}
+                  onPress={() =>
+                    setSelectedCollection((prev) => (prev === col.id ? null : col.id))
+                  }
+                  accessibilityRole="button"
+                  accessibilityLabel={`Filter by ${col.title}`}
+                >
+                  <Text
+                    style={[
+                      styles.filterChipText,
+                      isSelected && styles.filterChipTextActive,
+                    ]}
+                  >
+                    {col.icon} {col.title}
+                  </Text>
+                </TouchableOpacity>
               );
             })}
-          </View>
+          </ScrollView>
+
+          {/* Active Filter Summary */}
+          {isFiltered && (
+            <View style={styles.activeFilterBanner}>
+              <Text style={styles.activeFilterText}>
+                Showing {displayedAttractions.length} of {attractions.length} destinations
+              </Text>
+              <TouchableOpacity
+                onPress={handleClearFilters}
+                accessibilityRole="button"
+                accessibilityLabel="Clear all filters"
+              >
+                <Text style={styles.clearFiltersLink}>Reset filters</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {/* Empty State or Landmarks List */}
+          {displayedAttractions.length === 0 ? (
+            <EmptyState
+              icon="🔍"
+              title="No destinations found"
+              body={
+                searchQuery
+                  ? `No landmarks matched "${searchQuery}". Try searching for beaches, temples, historic areas, or clear your filters.`
+                  : 'No destinations match the selected filters. Try broadening your criteria.'
+              }
+              actionLabel="Clear Filters"
+              onAction={handleClearFilters}
+              style={styles.emptyStateContainer}
+            />
+          ) : (
+            <View style={styles.landmarksList}>
+              {displayedAttractions.map((attr) => {
+                const primaryCategory = attr.categories[0] ?? 'history';
+                const isIncludedInCurated = curatedStopAttractionIds.has(attr.id);
+                const storyInfo = getStoryAvailability(attr.id);
+                const related = getRelatedAttractions(attr.id, 1);
+                const topRelated = related.length > 0 ? related[0] : undefined;
+
+                return (
+                  <TouchableOpacity
+                    key={attr.id}
+                    style={styles.landmarkCard}
+                    onPress={() => handleOpenDetail(attr)}
+                    activeOpacity={0.86}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Open details for ${attr.name}`}
+                  >
+                    {/* Visual banner */}
+                    <PlaceImage
+                      source={resolveImageSource(attr.image?.assetKey)}
+                      category={primaryCategory}
+                      label={attr.name}
+                      isPlaceholder={attr.image?.isPlaceholder}
+                      height={130}
+                      style={styles.landmarkImage}
+                    />
+
+                    {/* Body Content */}
+                    <View style={styles.landmarkBody}>
+                      <View style={styles.landmarkMetaRow}>
+                        <CategoryPill category={primaryCategory} />
+                        <View style={styles.admissionBadge}>
+                          <Text style={styles.admissionText}>
+                            {attr.admission?.isFree ? 'Free Admission' : 'Admission site'}
+                          </Text>
+                        </View>
+
+                        {/* Story Availability Badge (text-honest label) */}
+                        <View
+                          style={
+                            storyInfo.hasStory
+                              ? styles.audioBadge
+                              : styles.editorialBadge
+                          }
+                        >
+                          <Text
+                            style={
+                              storyInfo.hasStory
+                                ? styles.audioBadgeText
+                                : styles.editorialBadgeText
+                            }
+                          >
+                            {storyInfo.hasStory ? '📖 Story Ready' : '📝 Overview'}
+                          </Text>
+                        </View>
+
+                        <Text style={styles.durationChip}>
+                          ⏱ ~{attr.estimatedVisitDurationMinutes}m
+                        </Text>
+                      </View>
+
+                      <Text style={styles.landmarkName}>{attr.name}</Text>
+
+                      {/* Locality & Subcategory */}
+                      {(attr.locality || attr.subcategory) && (
+                        <Text style={styles.landmarkLocality}>
+                          📍 {attr.locality || 'Mangaluru'}
+                          {attr.subcategory ? ` · ${attr.subcategory}` : ''}
+                        </Text>
+                      )}
+
+                      <Text style={styles.landmarkDesc} numberOfLines={2}>
+                        {attr.shortDescription}
+                      </Text>
+
+                      {/* Related Destination Snippet */}
+                      {topRelated && (
+                        <View style={styles.relatedRow}>
+                          <Text style={styles.relatedLabel}>Nearby:</Text>
+                          <Text style={styles.relatedText} numberOfLines={1}>
+                            {topRelated.attraction.name} ({topRelated.distanceFormatted})
+                          </Text>
+                        </View>
+                      )}
+
+                      {/* Action footer */}
+                      <View style={styles.landmarkFooterRow}>
+                        <Text style={styles.landmarkActionText}>
+                          Explore Details →
+                        </Text>
+
+                        <TouchableOpacity
+                          style={styles.landmarkTourAction}
+                          onPress={() => handleLandmarkAction(attr)}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Explore ${attr.name} in tour`}
+                        >
+                          <Text style={styles.landmarkTourActionText}>
+                            {isIncludedInCurated
+                              ? 'Heritage Walk →'
+                              : 'Build Walk →'}
+                          </Text>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          )}
         </View>
 
         {/* ── 4. Upcoming Themes ────────────────────────────── */}
@@ -274,7 +503,7 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     ...Typography.overline,
-    color: Colors.accent,
+    color: Colors.laterite,
     marginBottom: 4,
   },
   heading: {
@@ -307,10 +536,10 @@ const styles = StyleSheet.create({
     marginHorizontal: Spacing.lg,
     marginBottom: Spacing.xl,
     padding: Spacing.md,
-    backgroundColor: '#F0F6FC',
+    backgroundColor: Colors.surfaceCoastal,
     borderRadius: Radius.lg,
     borderWidth: 1,
-    borderColor: '#CDE1F5',
+    borderColor: Colors.arabianSeaBorder,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
@@ -320,7 +549,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: Radius.sm,
-    backgroundColor: '#E1EDF9',
+    backgroundColor: Colors.arabianSeaSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -367,6 +596,94 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: Colors.textTertiary,
   },
+  searchBarContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    paddingHorizontal: Spacing.sm,
+    marginBottom: Spacing.sm,
+    height: 44,
+  },
+  searchIcon: {
+    fontSize: 15,
+    marginRight: Spacing.xs,
+  },
+  searchInput: {
+    flex: 1,
+    height: 44,
+    ...Typography.bodySmall,
+    color: Colors.textPrimary,
+  },
+  clearSearchBtn: {
+    padding: Spacing.xs,
+  },
+  clearSearchText: {
+    fontSize: 13,
+    color: Colors.textTertiary,
+    fontWeight: '700',
+  },
+  filterChipsRow: {
+    gap: Spacing.xs,
+    paddingBottom: Spacing.xs,
+    marginBottom: Spacing.sm,
+  },
+  filterChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: Radius.full,
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  filterChipActive: {
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
+  },
+  filterChipActiveAudio: {
+    backgroundColor: Colors.accent,
+    borderColor: Colors.accent,
+  },
+  filterChipText: {
+    ...Typography.caption,
+    fontSize: 12,
+    fontWeight: '600',
+    color: Colors.textSecondary,
+  },
+  filterChipTextActive: {
+    color: Colors.white,
+  },
+  filterChipTextActiveAudio: {
+    color: Colors.white,
+  },
+  activeFilterBanner: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: Colors.primaryLight,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs + 2,
+    borderRadius: Radius.sm,
+    marginBottom: Spacing.sm,
+  },
+  activeFilterText: {
+    ...Typography.caption,
+    fontWeight: '600',
+    color: Colors.primary,
+  },
+  clearFiltersLink: {
+    ...Typography.caption,
+    fontWeight: '700',
+    color: Colors.secondary,
+  },
+  emptyStateContainer: {
+    paddingVertical: Spacing.xl,
+    marginVertical: Spacing.md,
+  },
   landmarksList: {
     gap: Spacing.md,
   },
@@ -394,14 +711,42 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   admissionBadge: {
-    backgroundColor: Colors.surfaceElevated,
+    backgroundColor: Colors.surfaceWarm,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: Radius.xs,
+    borderWidth: 1,
+    borderColor: Colors.goldenSandBorder,
+  },
+  admissionText: {
+    ...Typography.caption,
+    fontSize: 10,
+    fontWeight: '600',
+    color: Colors.goldenSandDark,
+  },
+  audioBadge: {
+    backgroundColor: Colors.surfaceNature,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: Radius.xs,
+    borderWidth: 1,
+    borderColor: Colors.coconutGreenBorder,
+  },
+  audioBadgeText: {
+    ...Typography.caption,
+    fontSize: 10,
+    fontWeight: '700',
+    color: Colors.accentDark,
+  },
+  editorialBadge: {
+    backgroundColor: Colors.surfaceMuted,
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: Radius.xs,
     borderWidth: 1,
     borderColor: Colors.border,
   },
-  admissionText: {
+  editorialBadgeText: {
     ...Typography.caption,
     fontSize: 10,
     fontWeight: '600',
@@ -419,21 +764,71 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: Colors.textPrimary,
   },
+  landmarkLocality: {
+    ...Typography.caption,
+    fontSize: 12,
+    fontWeight: '600',
+    color: Colors.textTertiary,
+    marginBottom: 2,
+  },
   landmarkDesc: {
     ...Typography.bodySmall,
     color: Colors.textSecondary,
     lineHeight: 20,
     fontSize: 13,
   },
+  relatedRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.surfaceMist,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 4,
+    borderRadius: Radius.xs,
+    borderWidth: 1,
+    borderColor: Colors.lavenderBorder,
+    gap: 4,
+    marginTop: 2,
+  },
+  relatedLabel: {
+    ...Typography.caption,
+    fontSize: 11,
+    fontWeight: '700',
+    color: Colors.lavenderAccent,
+  },
+  relatedText: {
+    ...Typography.caption,
+    fontSize: 11,
+    color: Colors.textSecondary,
+    flex: 1,
+  },
   landmarkAction: {
     paddingTop: Spacing.xs,
     marginTop: 2,
+  },
+  landmarkFooterRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingTop: Spacing.xs,
+    marginTop: 4,
+    borderTopWidth: 1,
+    borderTopColor: Colors.divider,
   },
   landmarkActionText: {
     ...Typography.caption,
     fontSize: 12,
     fontWeight: '700',
     color: Colors.primary,
+  },
+  landmarkTourAction: {
+    paddingVertical: 2,
+    paddingHorizontal: 6,
+  },
+  landmarkTourActionText: {
+    ...Typography.caption,
+    fontSize: 11,
+    fontWeight: '600',
+    color: Colors.secondary,
   },
   sectionUpcoming: {
     paddingHorizontal: Spacing.lg,

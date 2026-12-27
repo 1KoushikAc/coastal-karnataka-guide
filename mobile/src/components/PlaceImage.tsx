@@ -1,6 +1,6 @@
 // src/components/PlaceImage.tsx
 // =============================================================================
-// PlaceImage — Tour & Attraction Photography & Editorial Fallback Display
+// PlaceImage — Tour & Attraction Photography & Editorial Fallback Display (M11)
 // =============================================================================
 // Displays verified photography when available, or an intentional, polished
 // editorial destination banner when imagery is still pending verification.
@@ -26,6 +26,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { CategoryColors, Colors, Typography, Radius, Spacing } from '../theme';
+import { DEFAULT_PLACEHOLDER_SOURCE } from '../utils/images';
 
 export interface PlaceImageProps {
   /** Real image source or bundled asset. */
@@ -69,9 +70,10 @@ export function PlaceImage({
   const editorialColor = CategoryColors[category] ?? CategoryColors['default'];
   const editorialTag = CATEGORY_EDITORIAL_TAGS[category] ?? CATEGORY_EDITORIAL_TAGS['default'];
   const isCompact = height < 120;
+  const isDummyPlaceholder = !source || source === DEFAULT_PLACEHOLDER_SOURCE;
 
   // If real verified photography is available and has not failed, render the real Image
-  if (source && !isPlaceholder && !hasError) {
+  if (!isDummyPlaceholder && !hasError) {
     return (
       <View
         testID={testID}
@@ -89,9 +91,18 @@ export function PlaceImage({
         {label ? (
           <View style={styles.labelOverlay}>
             <View style={styles.categoryPillSmall}>
-              <Text style={styles.categoryPillSmallText}>{editorialTag}</Text>
+              <Text
+                style={styles.categoryPillSmallText}
+                maxFontSizeMultiplier={1.2}
+              >
+                {editorialTag}
+              </Text>
             </View>
-            <Text style={styles.labelText} numberOfLines={isCompact ? 1 : 2}>
+            <Text
+              style={styles.labelText}
+              numberOfLines={isCompact ? 1 : 2}
+              maxFontSizeMultiplier={1.3}
+            >
               {label}
             </Text>
           </View>
@@ -122,7 +133,10 @@ export function PlaceImage({
 
       <View style={[styles.editorialContent, isCompact && styles.editorialContentCompact]}>
         <View style={[styles.categoryPillSmall, isCompact && styles.categoryPillCompact]}>
-          <Text style={[styles.categoryPillSmallText, isCompact && styles.categoryPillTextCompact]}>
+          <Text
+            style={[styles.categoryPillSmallText, isCompact && styles.categoryPillTextCompact]}
+            maxFontSizeMultiplier={1.2}
+          >
             {editorialTag}
           </Text>
         </View>
@@ -131,6 +145,7 @@ export function PlaceImage({
           <Text
             style={[styles.editorialTitle, isCompact && styles.editorialTitleCompact]}
             numberOfLines={isCompact ? 1 : 2}
+            maxFontSizeMultiplier={1.3}
           >
             {label}
           </Text>
@@ -162,7 +177,7 @@ const styles = StyleSheet.create({
     height: 220,
     borderRadius: 110,
     borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderColor: Colors.scrimBorder,
   },
   decorInnerRing: {
     position: 'absolute',
@@ -172,23 +187,23 @@ const styles = StyleSheet.create({
     height: 140,
     borderRadius: 70,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: Colors.scrimBorderSubtle,
   },
   editorialContent: {
     paddingHorizontal: Spacing.lg,
     paddingBottom: Spacing.lg,
     paddingTop: Spacing.xl,
-    backgroundColor: 'rgba(15, 23, 42, 0.38)',
+    backgroundColor: Colors.scrim,
   },
   editorialContentCompact: {
     paddingHorizontal: Spacing.md,
     paddingBottom: Spacing.sm,
     paddingTop: Spacing.sm,
-    backgroundColor: 'rgba(15, 23, 42, 0.32)',
+    backgroundColor: Colors.scrimLight,
   },
   categoryPillSmall: {
     alignSelf: 'flex-start',
-    backgroundColor: 'rgba(255, 255, 255, 0.24)',
+    backgroundColor: Colors.scrimPill,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: Radius.xs,
@@ -225,7 +240,7 @@ const styles = StyleSheet.create({
   coastalAccentLine: {
     width: 36,
     height: 2.5,
-    backgroundColor: 'rgba(255, 255, 255, 0.65)',
+    backgroundColor: Colors.scrimAccentLine,
     borderRadius: 2,
     marginTop: Spacing.xs + 2,
   },
@@ -234,7 +249,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: 'rgba(15, 23, 42, 0.55)',
+    backgroundColor: Colors.scrim,
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.md,
   },
